@@ -473,7 +473,10 @@ export async function convertWithWarnings(
   options: convertOptions = {},
 ): Promise<ConvertResult> {
   // Normalize input so that the underlying .docx content is read at most once
-  let mammothInput: { path: string } | { buffer: Buffer };
+  let mammothInput:
+    | { path: string }
+    | { buffer: Buffer }
+    | { arrayBuffer: ArrayBuffer; buffer: Buffer };
   let propertiesInput: string | ArrayBuffer = input;
 
   if (typeof input === 'string') {
@@ -508,8 +511,10 @@ export async function convertWithWarnings(
     mammothInput = { buffer: fileBuffer };
   } else {
     propertiesInput = input;
-    // Convert ArrayBuffer to Buffer for mammoth
-    mammothInput = { buffer: Buffer.from(input) };
+    // Browsers have no Buffer global, so do not call Buffer.from(). Mammoth's
+    // browser build reads `arrayBuffer`. Its Node build reads `buffer` and
+    // accepts an ArrayBuffer there. Pass the same ArrayBuffer under both keys.
+    mammothInput = { arrayBuffer: input, buffer: input as unknown as Buffer };
   }
 
   // Extract document properties to check for confidentiality flags
