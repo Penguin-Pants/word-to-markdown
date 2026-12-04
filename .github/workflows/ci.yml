@@ -20,7 +20,8 @@ jobs:
       - run: npm run lint
 
   e2e:
-    runs-on: ubuntu-latest
+    # Pinned: Playwright 1.55 cannot run Chrome on Ubuntu 26.04 (ubuntu-latest).
+    runs-on: ubuntu-24.04
     needs: build
 
     steps:
